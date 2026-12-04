@@ -6,7 +6,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from server.routers import (\n    matangi_core,
+from server.routers import (
+    matangi_core,
     generation, publish, tools, brand, studio, retouch,
     campaigns, clipper, director, videofx, wan3,
     explainer, social, style, timeline, openshorts
