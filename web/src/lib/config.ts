@@ -58,6 +58,7 @@ export interface StudioConfig {
   VIDEO_CLIP_COUNT?: number;
   VIDEO_DESCRIPTION?: string;
   VIDEO_ENGINE?: string;
+  WAN3_RESOLUTION?: string;
   VIDEO_PROMPT_BASE_STYLE?: string;
   VIDEO_TAGS?: string;
   VIDEO_TITLE?: string;
