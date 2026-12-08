@@ -43,6 +43,43 @@ class Wan3Client:
             raise RuntimeError(f"Wan submission did not return a prediction id: {body}")
         return str(task_id)
 
+    def submit_image(self, prompt: str, image: str, duration: int = 5,
+                     aspect_ratio: str | None = "9:16", resolution: str = "720p",
+                     enable_audio: bool = False,
+                     enable_prompt_expansion: bool = False,
+                     seed: int | None = None) -> str:
+        """Submit a Wan 3.0 image-to-video task.
+
+        image may be an HTTPS image URL or a base64-encoded image payload.
+        """
+        if not image or not isinstance(image, str):
+            raise ValueError("A source image URL or base64 image is required.")
+        if not 2 <= int(duration) <= 30:
+            raise ValueError("Wan 3.0 duration must be between 2 and 30 seconds.")
+        if aspect_ratio is not None and aspect_ratio not in {"16:9", "9:16", "1:1", "4:3", "3:4"}:
+            raise ValueError("Unsupported aspect ratio.")
+        if resolution not in {"480p", "720p", "1080p"}:
+            raise ValueError("Wan 3.0 resolution must be 480p, 720p or 1080p.")
+        payload = {
+            "prompt": prompt, "image": image, "duration": int(duration),
+            "resolution": resolution, "generate_audio": bool(enable_audio),
+            "enable_prompt_expansion": bool(enable_prompt_expansion)
+        }
+        if aspect_ratio:
+            payload["aspect_ratio"] = aspect_ratio
+        if seed is not None:
+            payload["seed"] = int(seed)
+        response = self.session.post(
+            f"{BASE}/alibaba/wan-3.0/image-to-video", json=payload, timeout=120
+        )
+        response.raise_for_status()
+        body = response.json()
+        task = body.get("data", body)
+        task_id = task.get("id")
+        if not task_id:
+            raise RuntimeError(f"Wan image-to-video submission did not return a prediction id: {body}")
+        return str(task_id)
+
     def wait(self, task_id: str, poll_seconds: int = 3) -> str:
         deadline = time.monotonic() + self.timeout_seconds
         url = f"{BASE}/predictions/{task_id}/result"
