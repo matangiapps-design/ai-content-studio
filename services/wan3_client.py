@@ -29,7 +29,7 @@ class Wan3Client:
             raise ValueError("Wan 3.0 resolution must be 480p, 720p or 1080p.")
         payload = {
             "prompt": prompt, "duration": int(duration), "aspect_ratio": aspect_ratio,
-            "resolution": resolution, "enable_audio": bool(enable_audio),
+            "resolution": resolution, "generate_audio": bool(enable_audio),
             "enable_prompt_expansion": bool(enable_prompt_expansion)
         }
         if seed is not None:
