@@ -11,6 +11,7 @@ import mimetypes
 import os
 from pathlib import Path
 
+from config import load_config
 from services.wan3_client import Wan3Client
 
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
@@ -41,7 +42,9 @@ def main() -> int:
     parser.add_argument("--resolution", choices=("480p", "720p", "1080p"), default="720p")
     args = parser.parse_args()
 
-    api_key = os.getenv("WAVESPEED_API_KEY") or os.getenv("WAVESPEED_AI_KEY")
+    studio_config = load_config()
+    api_key = (studio_config.get("WAVESPEED_API_KEY") or studio_config.get("WAVESPEED_AI_KEY")
+               or os.getenv("WAVESPEED_API_KEY") or os.getenv("WAVESPEED_AI_KEY"))
     if not api_key:
         parser.error("Set WAVESPEED_API_KEY in your server environment; never commit the key.")
 
