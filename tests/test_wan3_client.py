@@ -28,6 +28,7 @@ def test_submit_uses_documented_wavespeed_wan3_route(monkeypatch):
         duration=8,
         aspect_ratio="9:16",
         resolution="720p",
+        enable_audio=False,
     )
 
     assert task_id == "prediction-123"
@@ -35,6 +36,7 @@ def test_submit_uses_documented_wavespeed_wan3_route(monkeypatch):
     assert captured["payload"]["duration"] == 8
     assert captured["payload"]["aspect_ratio"] == "9:16"
     assert captured["payload"]["resolution"] == "720p"
+    assert captured["payload"]["generate_audio"] is False
 
 
 @pytest.mark.parametrize("duration", [1, 31])
