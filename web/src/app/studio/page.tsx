@@ -303,7 +303,7 @@ function CreatorStudioForm({ initialConfig }: { initialConfig: StudioConfig }) {
                   <div>
                     <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">Video Engine</label>
                     <select value={videoEngine} onChange={e => setVideoEngine(e.target.value)} className="modern-select">
-                      {["WaveSpeed AI", "Vertex AI (Veo)"].map(s => <option key={s} value={s} className="bg-black">{s}</option>)}
+                      {["WaveSpeed AI", "WaveSpeed AI (Wan 3.0)", "Vertex AI (Veo)"].map(s => <option key={s} value={s} className="bg-black">{s}</option>)}
                     </select>
                   </div>
                 )}
