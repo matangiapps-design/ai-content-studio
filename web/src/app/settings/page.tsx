@@ -158,8 +158,6 @@ export default function SettingsPage() {
                 <p className="text-[10px] text-zinc-500">Wan 3.0 supports clips up to 30 seconds. Provider usage may incur charges.</p>
               </div>
             )}
-            <div className="space-y-2">
-            </div>
           </div>
           
           {/* Custom Models Sub-card */}
