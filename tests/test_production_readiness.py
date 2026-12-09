@@ -125,3 +125,25 @@ def test_storyboard_master_render():
     assert os.path.exists(out_mp4)
     assert out_mp4.startswith("workspace/")
     assert out_mp4.endswith("master_render.mp4")
+
+
+def test_wan3_paid_generation_requires_explicit_confirmation():
+    """A missing paid-generation acknowledgement must never enqueue a billable task."""
+    response = client.post("/api/wan3/generate", json={
+        "prompt": "A cinematic mountain landscape at sunrise",
+        "confirm_paid_generation": False,
+    })
+    assert response.status_code == 409
+    assert "confirm_paid_generation=true" in response.json()["detail"]
+
+
+def test_wan3_confirmed_request_still_requires_server_api_key(monkeypatch):
+    """Acknowledgement alone is insufficient; a server-side provider key is required."""
+    import server.routers.wan3 as wan3
+    monkeypatch.setattr(wan3, "load_config", lambda: {})
+    monkeypatch.delenv("WAVESPEED_API_KEY", raising=False)
+    response = client.post("/api/wan3/generate", json={
+        "prompt": "A cinematic mountain landscape at sunrise",
+        "confirm_paid_generation": True,
+    })
+    assert response.status_code == 503

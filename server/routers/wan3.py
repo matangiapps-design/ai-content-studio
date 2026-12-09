@@ -13,6 +13,7 @@ from services.wan3_client import Wan3Client
 
 router = APIRouter()
 
+
 class Wan3RenderRequest(BaseModel):
     prompt: str = Field(min_length=8, max_length=8000)
     duration: int = Field(default=5, ge=2, le=30)
@@ -21,6 +22,9 @@ class Wan3RenderRequest(BaseModel):
     enable_audio: bool = True
     enable_prompt_expansion: bool = True
     seed: Optional[int] = None
+    # WaveSpeed generation is paid. A caller must explicitly acknowledge the charge.
+    confirm_paid_generation: bool = False
+
 
 def run_wan3_task(job_id: str, req: Wan3RenderRequest):
     current_job_id.set(job_id)
@@ -44,16 +48,28 @@ def run_wan3_task(job_id: str, req: Wan3RenderRequest):
     finally:
         current_job_id.set(None)
 
+
 @router.get("/status")
 def wan3_status():
     cfg = load_config()
     configured = bool(cfg.get("WAVESPEED_API_KEY") or cfg.get("WAVESPEED_AI_KEY") or os.getenv("WAVESPEED_API_KEY"))
-    return {"engine": "WaveSpeed Wan 3.0", "configured": configured, "max_duration_seconds": 30,
-            "resolutions": ["480p", "720p", "1080p"],
-            "note": "Each generation is billed by WaveSpeed. Configure the key on the server only."}
+    return {
+        "engine": "WaveSpeed Wan 3.0",
+        "configured": configured,
+        "max_duration_seconds": 30,
+        "resolutions": ["480p", "720p", "1080p"],
+        "paid_generation_requires_confirmation": True,
+        "note": "Each generation is billed by WaveSpeed. Configure the key on the server only.",
+    }
+
 
 @router.post("/generate")
 def start_wan3_render(req: Wan3RenderRequest):
+    if not req.confirm_paid_generation:
+        raise HTTPException(
+            409,
+            "Paid generation was not started. Review WaveSpeed pricing and retry with confirm_paid_generation=true.",
+        )
     if req.aspect_ratio not in {"16:9", "9:16", "1:1", "4:3", "3:4"}:
         raise HTTPException(422, "Unsupported aspect ratio.")
     if req.resolution not in {"480p", "720p", "1080p"}:
@@ -65,12 +81,14 @@ def start_wan3_render(req: Wan3RenderRequest):
     submit_to_queue(run_wan3_task, job_id, req)
     return {"job_id": job_id, "status": "queued"}
 
+
 @router.get("/jobs/{job_id}")
 def wan3_job_status(job_id: str):
     job = get_job(job_id)
     if not job:
         raise HTTPException(404, "Render job not found.")
     return {key: job.get(key) for key in ("id", "status", "progress", "step", "result", "error")}
+
 
 @router.get("/jobs/{job_id}/video")
 def download_wan3_video(job_id: str):
